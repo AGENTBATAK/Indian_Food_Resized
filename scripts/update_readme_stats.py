@@ -50,14 +50,18 @@ def accuracy_for_split(split_name: str) -> tuple[int, int]:
     return correct, total
 
 
-def accuracy_bar(correct: int, total: int, width: int = 20) -> str:
-    filled = round((correct / total) * width) if total else 0
-    return "█" * filled + "░" * (width - filled)
-
-
-def storage_bar(byte_count: int, width: int = 40) -> str:
-    filled = min(width, round((byte_count / GIGABYTE) * width))
-    return "█" * filled + "░" * (width - filled)
+def accuracy_table(
+    train_correct: int,
+    train_total: int,
+    test_correct: int,
+    test_total: int,
+) -> list[str]:
+    return [
+        "| Evaluation | Accuracy | Correct |",
+        "| --- | ---: | ---: |",
+        f"| Training | **{train_correct / train_total:.1%}** | {train_correct} / {train_total} |",
+        f"| Held-out test | **{test_correct / test_total:.1%}** | {test_correct} / {test_total} |",
+    ]
 
 
 def render_stats() -> str:
@@ -77,34 +81,30 @@ def render_stats() -> str:
     chance_baseline = 1 / len(classes)
     if test_correct / test_total <= chance_baseline:
         model_note = (
-            f"**Model check:** Test accuracy is at or below the {len(classes)}-class "
-            f"uniform-random baseline ({chance_baseline:.1%}); this checkpoint needs "
-            "retraining and validation before use."
+            f"> **Model status: Needs retraining.** Test accuracy is at or below the "
+            f"{len(classes)}-class uniform-random baseline ({chance_baseline:.1%}); "
+            "validate on a larger unseen dataset before relying on this checkpoint."
         )
     else:
         model_note = (
-            "**Model check:** Test accuracy exceeds the uniform-random baseline, "
-            "but the small held-out set is not a definitive benchmark."
+            "> **Model status: Above baseline.** Test accuracy exceeds the "
+            "uniform-random baseline, but the small held-out set is not a definitive benchmark."
         )
 
     return "\n".join([
-        f"**Last refreshed:** `{refreshed_at}` · **Checkpoint:** `{checkpoint_name}`",
+        f"**Checkpoint:** `{checkpoint_name}` · **Last refreshed:** `{refreshed_at}`",
         "",
-        "| Metric | Result | Visual |",
-        "| --- | ---: | --- |",
-        f"| Train accuracy | {train_correct / train_total:.1%} ({train_correct}/{train_total}) | `{accuracy_bar(train_correct, train_total)}` |",
-        f"| Test accuracy | {test_correct / test_total:.1%} ({test_correct}/{test_total}) | `{accuracy_bar(test_correct, test_total)}` |",
+        *accuracy_table(train_correct, train_total, test_correct, test_total),
         "",
         model_note,
         "",
-        f"**Dataset:** {len(source_files)} source images across {len(classes)} classes; "
-        f"{len(train_files)} train and {len(test_files)} test images.",
+        f"**Dataset** · {len(source_files)} source images · {len(classes)} classes · "
+        f"{len(train_files)} train · {len(test_files)} test",
         "",
-        f"**Disk use:** {source_bytes / 1_000_000:.2f} MB source + "
-        f"{split_bytes / 1_000_000:.2f} MB split = {combined_bytes / GIGABYTE:.3f} GB total "
-        "(decimal units; source and split are separate copies).",
-        "",
-        f"`{storage_bar(combined_bytes)}` **{combined_bytes / GIGABYTE:.3f} GB / 1 GB**",
+        f"**Storage** · **{combined_bytes / GIGABYTE:.3f} GB** "
+        f"({combined_bytes / 1_000_000:.2f} MB total): "
+        f"{source_bytes / 1_000_000:.2f} MB source + {split_bytes / 1_000_000:.2f} MB split. "
+        "Source and split are separate copies; sizes use decimal units.",
     ])
 
 
