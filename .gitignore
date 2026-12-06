@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.venv/
+.model-runtime-deps/
+__pycache__/
+.pytest_cache/
