@@ -49,26 +49,24 @@
 
 </details>
 
-### Automated project stats
+### Checkpoint & dataset snapshot
 
 <!-- PROJECT_STATS:START -->
-**Last refreshed:** `2026-12-06 02:26 UTC` · **Checkpoint:** `tiny_vgg.pth`
+**Checkpoint:** `tiny_vgg.pth` · **Last refreshed:** `2026-12-06 02:27 UTC`
 
-| Metric | Result | Visual |
-| --- | ---: | --- |
-| Train accuracy | 14.3% (40/280) | `███░░░░░░░░░░░░░░░░░` |
-| Test accuracy | 14.3% (10/70) | `███░░░░░░░░░░░░░░░░░` |
+| Evaluation | Accuracy | Correct |
+| --- | ---: | ---: |
+| Training | **14.3%** | 40 / 280 |
+| Held-out test | **14.3%** | 10 / 70 |
 
-**Model check:** Test accuracy is at or below the 7-class uniform-random baseline (14.3%); this checkpoint needs retraining and validation before use.
+> **Model status: Needs retraining.** Test accuracy is at or below the 7-class uniform-random baseline (14.3%); validate on a larger unseen dataset before relying on this checkpoint.
 
-**Dataset:** 350 source images across 7 classes; 280 train and 70 test images.
+**Dataset** · 350 source images · 7 classes · 280 train · 70 test
 
-**Disk use:** 37.68 MB source + 37.68 MB split = 0.075 GB total (decimal units; source and split are separate copies).
-
-`███░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` **0.075 GB / 1 GB**
+**Storage** · **0.075 GB** (75.36 MB total): 37.68 MB source + 37.68 MB split. Source and split are separate copies; sizes use decimal units.
 <!-- PROJECT_STATS:END -->
 
-The saved checkpoint is evaluated deterministically against the committed train/test split; these are current checkpoint metrics, not live-in-training metrics. GitHub Actions refreshes the figures on pushes and weekly. Local changes appear on GitHub only after their data/checkpoint and the updated repository reference are pushed.
+The saved checkpoint is evaluated deterministically against the committed train/test split; these are checkpoint metrics, not live-in-training metrics. GitHub Actions refreshes the stats on pushes and weekly. Local changes appear on GitHub only after their data/checkpoint and the updated repository reference are pushed.
 
 ## What Aahar is for
 
@@ -105,7 +103,7 @@ The current classifier is a small, custom **TinyVGG-style convolutional network*
 | Classes | `adhirasam`, `biryani`, `chapati`, `dal_makhani`, `jalebi`, `kachori`, `kakinada_khaja` |
 | Image counts | Automatically measured above from the current source and split folders |
 | Split | Seeded 80/20 split (`42`) when the split folder is first created |
-| Training augmentation | Random horizontal flip; the live stats use deterministic resize-and-tensor inference preprocessing |
+| Training augmentation | Random horizontal flip; automated metrics use deterministic resize-and-tensor inference preprocessing |
 | Checkpoint | `Indian_Food_Resized/checkpoints/tiny_vgg.pth` |
 
 ### Evaluation notes
