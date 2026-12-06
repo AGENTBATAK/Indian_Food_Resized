@@ -1,0 +1,65 @@
+name: Refresh project stats
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-project-stats-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Check out the pinned dataset and checkpoint commit
+        shell: bash
+        run: |
+          nested_sha="$(git ls-tree HEAD Indian_Food_Resized | awk '{print $3}')"
+          if [[ -z "$nested_sha" ]]; then
+            echo "Indian_Food_Resized is not recorded as a Git submodule commit." >&2
+            exit 1
+          fi
+          git clone --no-checkout https://github.com/AGENTBATAK/Indian_Food_Resized.git "$RUNNER_TEMP/food-data"
+          git -C "$RUNNER_TEMP/food-data" fetch origin refs/heads/model-data:refs/remotes/origin/model-data
+          git -C "$RUNNER_TEMP/food-data" cat-file -e "${nested_sha}^{commit}"
+          git -C "$RUNNER_TEMP/food-data" checkout "$nested_sha"
+          mkdir -p Indian_Food_Resized
+          git -C "$RUNNER_TEMP/food-data" archive "$nested_sha" | tar -x -C Indian_Food_Resized
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install model dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Recompute accuracy and dataset footprint
+        run: python scripts/update_readme_stats.py
+
+      - name: Publish refreshed README
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if git diff --cached --quiet; then
+            echo "README stats are already current."
+            exit 0
+          fi
+          git commit -m "Refresh model and dataset stats"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:${GITHUB_REF_NAME}"

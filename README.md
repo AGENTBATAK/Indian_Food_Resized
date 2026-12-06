@@ -26,7 +26,7 @@
 - [What Aahar is for](#what-aahar-is-for)
 - [What works today](#what-works-today)
 - [Food-photo model and dataset](#food-photo-model-and-dataset)
-- [Current model performance](#current-model-performance)
+- [Evaluation notes](#evaluation-notes)
 - [Nutrition data and sources](#nutrition-data-and-sources)
 - [Run locally](#run-locally)
 - [Checks](#checks)
@@ -43,14 +43,32 @@
 | Area | Current project snapshot |
 | --- | --- |
 | Food discovery | 26 Indian food entries and 6 sample recipes |
-| Image dataset | 350 images across 7 classes |
-| Saved split | 280 training images and 70 test images; 40/10 per class |
 | Model input | RGB images resized to 64 × 64 pixels |
-| Recorded training snapshot | About 74% train accuracy and 45% test accuracy at epoch 52 of a 500-epoch run; preliminary, not a final benchmark |
 | Held-out API smoke test | An adhirasam image was predicted as `dal_makhani`; softmax score `0.144754` (about 14.5%, not calibrated confidence) |
 | Notebook runtime observed | PyTorch `2.15.0+cu132` with an NVIDIA GeForce RTX 5070 Ti Laptop GPU; other machines may use CPU |
 
 </details>
+
+### Automated project stats
+
+<!-- PROJECT_STATS:START -->
+**Last refreshed:** `2026-12-06 02:14 UTC` · **Checkpoint:** `tiny_vgg.pth`
+
+| Metric | Result | Visual |
+| --- | ---: | --- |
+| Train accuracy | 14.3% (40/280) | `███░░░░░░░░░░░░░░░░░` |
+| Test accuracy | 14.3% (10/70) | `███░░░░░░░░░░░░░░░░░` |
+
+**Model check:** Test accuracy is at or below the 7-class uniform-random baseline (14.3%); this checkpoint needs retraining and validation before use.
+
+**Dataset:** 350 source images across 7 classes; 280 train and 70 test images.
+
+**Disk use:** 37.68 MB source + 37.68 MB split = 0.075 GB total (decimal units; source and split are separate copies).
+
+`███░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░` **0.075 GB / 1 GB**
+<!-- PROJECT_STATS:END -->
+
+The saved checkpoint is evaluated deterministically against the committed train/test split; these are current checkpoint metrics, not live-in-training metrics. GitHub Actions refreshes the figures on pushes and weekly. Local changes appear on GitHub only after their data/checkpoint and the updated repository reference are pushed.
 
 ## What Aahar is for
 
@@ -85,19 +103,19 @@ The current classifier is a small, custom **TinyVGG-style convolutional network*
 | Dataset detail | Current value |
 | --- | --- |
 | Classes | `adhirasam`, `biryani`, `chapati`, `dal_makhani`, `jalebi`, `kachori`, `kakinada_khaja` |
-| Total images | 350 |
-| Training set | 280 (40 per class) |
-| Test set | 70 (10 per class) |
+| Image counts | Automatically measured above from the current source and split folders |
 | Split | Seeded 80/20 split (`42`) when the split folder is first created |
-| Preprocessing | Resize to 64 × 64, convert to tensor, random horizontal flip |
+| Training augmentation | Random horizontal flip; the live stats use deterministic resize-and-tensor inference preprocessing |
 | Checkpoint | `Indian_Food_Resized/checkpoints/tiny_vgg.pth` |
 
-### Current model performance
+### Evaluation notes
 
 <details>
 <summary><strong>How to read the model numbers</strong></summary>
 
-The notebook’s saved epoch-52 snapshot reported approximately **74% training accuracy** and **45% test accuracy**. This is a historical result, not a freshly reproduced or independently validated final score. The current notebook also applies a random horizontal flip to the test dataset, making evaluation stochastic; a deterministic test transform and a fresh evaluation should be added before treating any score as a benchmark.
+The generated accuracy above evaluates the current saved checkpoint on the committed train and held-out test folders using deterministic inference preprocessing (`Resize` and `ToTensor`). The training score indicates fit to seen images; the held-out score is the more useful generalization check, but this test set is small and should not be treated as a definitive benchmark.
+
+The notebook’s saved epoch-52 snapshot of approximately **74% training accuracy** and **45% test accuracy** is historical only. That notebook evaluation used random horizontal flipping on the test data, so it is not directly comparable to the deterministic figures generated here.
 
 In a separate held-out API smoke test, one adhirasam photo was classified as `dal_makhani` with a softmax score of `0.144754`. This is one example—not an overall accuracy measurement. Softmax scores are not calibrated probabilities, and the API always chooses one of its seven labels, even for an unfamiliar food.
 
@@ -186,7 +204,7 @@ npm test
 
 ## Roadmap
 
-- Evaluate with deterministic test preprocessing and publish reproducible per-class metrics and a confusion matrix.
+- Expand the automated evaluation with per-class metrics and a confusion matrix on a larger, genuinely unseen dataset.
 - Collect more varied, correctly labeled images and validate the model on a genuinely unseen dataset.
 - Add calibrated confidence and an “I don’t recognize this” outcome for out-of-scope images.
 - Improve nutrition sourcing and document uncertainty for homemade and restaurant portions.
