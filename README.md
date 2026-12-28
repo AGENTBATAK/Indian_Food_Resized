@@ -52,7 +52,7 @@
 ### Checkpoint & dataset snapshot
 
 <!-- PROJECT_STATS:START -->
-**Checkpoint:** `tiny_vgg.pth` · **Last refreshed:** `2026-12-21 15:16 UTC`
+**Checkpoint:** `tiny_vgg.pth` · **Last refreshed:** `2026-12-28 16:36 UTC`
 
 | Evaluation | Accuracy | Correct |
 | --- | ---: | ---: |
